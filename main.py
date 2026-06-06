@@ -13,11 +13,12 @@ SCORE_OFFSET = 20
 MENU = "menu"
 PLAYING = "playing"
 GAME_OVER = "game_over"
+TEXT_SPACING = 30
 
 # INIT
 pygame.init()
 
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+screen = pygame.display.set_mode((0, 0), pygame.NOFRAME)
 
 clock = pygame.time.Clock()
 
@@ -112,6 +113,7 @@ class Game:
         
         if self.ball.x + self.ball.size > SCREEN_WIDTH:
             return "left_score"
+        
         return None
     
     def update(self, dt):
@@ -178,13 +180,24 @@ class Game:
             self.draw_game_over(screen)
 
     def draw_playing(self, screen):
+        x = SCREEN_WIDTH // 2
+
+        for y in range(0, SCREEN_HEIGHT, 30):
+            pygame.draw.line(
+                screen,
+                WHITE,
+                (x, y),
+                (x, y + 15),
+                10
+            )
+
         self.ball.draw(screen)
         self.left_paddle.draw(screen)
         self.right_paddle.draw(screen)
 
-        font = pygame.font.SysFont(None, 40)
+        font = pygame.font.SysFont(None, 200)
         score_text = font.render(
-            f"{self.left_score} : {self.right_score}",
+            f"{self.left_score}    {self.right_score}",
             True,
             WHITE
         )
@@ -201,8 +214,8 @@ class Game:
         text = font.render(f"{self.winner} WINS!", True, WHITE)
         restart = pygame.font.SysFont(None, 40).render("Press R to restart", True, WHITE)
 
-        screen.blit(text, text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 30)))
-        screen.blit(restart, restart.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 30)))
+        screen.blit(text, text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - TEXT_SPACING)))
+        screen.blit(restart, restart.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + TEXT_SPACING)))
 
 class Physics:
     @staticmethod
@@ -245,6 +258,15 @@ class Physics:
             return True
 
         return False
+    
+    @staticmethod
+    def normalize(ball):
+        length = math.sqrt(ball.dx**2 + ball.dy**2)
+
+        if length != 0:
+            ball.dx /= length
+            ball.dy /= length
+
 
     @staticmethod
     def update(ball, paddles, dt):
@@ -268,14 +290,6 @@ class Physics:
         ball.dy = random.uniform(-0.7, 0.7)
 
         Physics.normalize(ball)            
-
-    @staticmethod
-    def normalize(ball):
-        length = math.sqrt(ball.dx**2 + ball.dy**2)
-
-        if length != 0:
-            ball.dx /= length
-            ball.dy /= length
 
 # INIT GAME STATE
 game = Game()
